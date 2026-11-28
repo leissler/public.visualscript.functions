@@ -13,6 +13,7 @@ namespace VisualScript.Runtime.Functions
     [Parameter("Source", "The Source parameter passed to the Function")]
     [Parameter("Target", "The Target parameter passed to the Function")]
     [Parameter("Function", "The Function to execute")]
+    [Parameter("Parameters", "The named values passed to the Function")]
     [Parameter("Await", "Whether to await until it finishes or not")]
 
     [Note("An awaited Function stops when the caller is cancelled")]
@@ -31,6 +32,8 @@ namespace VisualScript.Runtime.Functions
         [SerializeField]
         private GetGameObject m_Target = new GetGameObject(new TypeGameObjectTarget());
 
+        [SerializeField] private FunctionParameters m_Parameters = new FunctionParameters();
+
         [SerializeField] private bool m_Await = true;
 
         protected override string GetTitle(GameObject source)
@@ -48,6 +51,7 @@ namespace VisualScript.Runtime.Functions
             GameObject target = this.m_Target.Get(args);
 
             using Args functionArgs = Args.Get(source, target);
+            this.m_Parameters.Write(args, functionArgs);
 
             if (this.m_Await)
             {
