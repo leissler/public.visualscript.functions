@@ -17,7 +17,7 @@ namespace VisualScript.Runtime.Functions
 
         [SerializeField] private Note m_Note = new Note();
 
-        [SerializeField] private RunnerInstructions m_Instructions = new RunnerInstructions();
+        [SerializeField] private RunnerFunction m_Instructions = new RunnerFunction();
 
         // MEMBERS: -------------------------------------------------------------------------------
 
@@ -44,12 +44,18 @@ namespace VisualScript.Runtime.Functions
 
         public event Action EventRun;
 
+        public event Action<InstanceInstructions> EventRunInstance
+        {
+            add => this.m_Instructions.EventRunInstance += value;
+            remove => this.m_Instructions.EventRunInstance -= value;
+        }
+
         // PUBLIC METHODS: ------------------------------------------------------------------------
 
         public void Run(Args args)
         {
             this.EventRun?.Invoke();
-            this.m_Instructions.Run(args, this.FunctionId).Fire(null, this);
+            this.m_Instructions.RunInstance(args, this.FunctionId).Fire(null, this);
         }
 
         public Awaitable Schedule(Args args)
@@ -60,7 +66,7 @@ namespace VisualScript.Runtime.Functions
         public Awaitable Schedule(Args args, ICancelToken cancelToken)
         {
             this.EventRun?.Invoke();
-            return this.m_Instructions.Run(args, this.FunctionId, cancelToken);
+            return this.m_Instructions.RunInstance(args, this.FunctionId, cancelToken);
         }
     }
 }
